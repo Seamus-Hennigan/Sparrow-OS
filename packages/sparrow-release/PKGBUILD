@@ -1,0 +1,15 @@
+# Maintainer: Seamus Hennigan
+pkgname=sparrow-release
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Sparrow OS version information"
+arch=('any')
+url="https://github.com/Seamus-Hennigan/Sparrow-OS"
+license=('MIT')
+source=('sparrow-release.conf')
+sha256sums=('be71adeaaa86d1d74a1543a3b5efe6a61499d9f8207d285a8e7667524b85c5b7')
+
+package() {
+  install -Dm644 "$srcdir/sparrow-release.conf" \
+    "$pkgdir/usr/lib/sparrow/release.conf"
+}
