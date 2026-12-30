@@ -1,0 +1,32 @@
+name: packages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update Arch
+        run: pacman -Syu --noconfirm
+
+      - name: Build as a normal user
+        run: |
+          useradd -m builder
+          chown -R builder packages
+          cd packages/sparrow-release
+          runuser -u builder -- makepkg --cleanbuild
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: packages/*/*.pkg.tar.zst
+          if-no-files-found: error
