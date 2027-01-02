@@ -1,0 +1,23 @@
+# Maintainer: Seamus Hennigan
+pkgname=ninja
+pkgver=1.13.2
+pkgrel=1
+pkgdesc="Fast build runner"
+arch=('x86_64')
+url="https://ninja-build.org/"
+license=('Apache-2.0')
+depends=(glibc gcc-libs)
+makedepends=(python)
+source=("https://github.com/ninja-build/ninja/archive/v1.13.2/ninja-1.13.2.tar.gz")
+sha256sums=('974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17')
+
+build() {
+  cd "$pkgname-$pkgver"
+  python3 configure.py --bootstrap --verbose
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm755 ninja -t "$pkgdir/usr/bin"
+  install -Dm644 misc/bash-completion "$pkgdir/usr/share/bash-completion/completions/ninja"
+}

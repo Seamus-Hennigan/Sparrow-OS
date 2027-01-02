@@ -1,0 +1,32 @@
+# Maintainer: Seamus Hennigan
+pkgname=procps-ng
+pkgver=4.0.7
+pkgrel=1
+pkgdesc="ps, top, free and other process tools"
+arch=('x86_64')
+url="https://gitlab.com/procps-ng/procps"
+license=('GPL-2.0-or-later' 'LGPL-2.1-or-later')
+depends=(glibc ncurses systemd)
+source=("https://sourceforge.net/projects/procps-ng/files/Production/procps-ng-4.0.7.tar.xz")
+sha256sums=('9d2021f47a4501c667862c9942a92d1953694b21d11bcd1702e83eb594e3d67d')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --docdir=/usr/share/doc/procps-ng \
+    --disable-kill \
+    --enable-watch8bit \
+    --with-systemd
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

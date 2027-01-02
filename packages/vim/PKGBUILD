@@ -1,0 +1,38 @@
+# Maintainer: Seamus Hennigan
+pkgname=vim
+pkgver=9.2.1025
+pkgrel=1
+pkgdesc="Text editor"
+arch=('x86_64')
+url="https://www.vim.org/"
+license=('Vim')
+depends=(glibc ncurses acl)
+backup=(etc/vimrc)
+source=("https://github.com/vim/vim/archive/v9.2.1025/vim-9.2.1025.tar.gz"
+        "vimrc")
+sha256sums=('cb0dbf701f8550bb54940304fa4d8b875e078db84967e5b36a0eb7ebe8a6d0cc'
+            '10d83ab064c4fb2d40b3e3e3a9bc631a469230b621d57317ac8dc9fbe3f1a0ca')
+
+build() {
+  cd "$pkgname-$pkgver"
+  echo '#define SYS_VIMRC_FILE "/etc/vimrc"' >> src/feature.h
+  ./configure --prefix=/usr \
+    --with-compiledby="Sparrow OS" \
+    --with-tlib=ncursesw \
+    --enable-gui=no \
+    --without-x \
+    --without-wayland \
+    --disable-gpm \
+    --disable-canberra \
+    --disable-libsodium \
+    --disable-selinux
+  make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make -j1 DESTDIR="$pkgdir" install
+  ln -s vim "$pkgdir/usr/bin/vi"
+  ln -s vim.1 "$pkgdir/usr/share/man/man1/vi.1"
+  install -Dm644 "$srcdir/vimrc" "$pkgdir/etc/vimrc"
+}

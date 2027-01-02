@@ -1,0 +1,89 @@
+# Maintainer: Seamus Hennigan
+pkgbase=systemd
+pkgname=(systemd-libs systemd)
+pkgver=261.2
+pkgrel=1
+pkgdesc="Starts the system and manages services"
+arch=('x86_64')
+url="https://systemd.io/"
+license=('LGPL-2.1-or-later' 'GPL-2.0-or-later')
+makedepends=(meson ninja gperf python-jinja linux-api-headers)
+source=("https://github.com/systemd/systemd/archive/v261.2/systemd-261.2.tar.gz"
+        "https://anduin.linuxfromscratch.org/LFS/systemd-man-pages-261.2.tar.xz"
+        "10-sparrow.preset")
+sha256sums=('ed1059ff964f5df35b6056434cc17cc83f86dc913f10489948a0b19b6081c5ec'
+            '9be13865c9c7f9fecba7b86fc5185aecef00164c87ed68b4f6884283aefebe50'
+            '6947ee2ac23dc9897db673ff464e3c0a63ad40a99f5bc4d06c3ce7700143001f')
+
+prepare() {
+  cd "$pkgbase-$pkgver"
+  sed -e 's/GROUP="render"/GROUP="video"/' \
+    -e 's/GROUP="sgx", //' \
+    -i rules.d/50-udev-default.rules.in
+}
+
+build() {
+  cd "$pkgbase-$pkgver"
+  # Everything optional is switched on or off by name. Otherwise the package
+  # would change depending on what happens to be installed when it is built.
+  local o opts=()
+  for o in acl blkid bzip2 fdisk kmod libcrypt libmount \
+      lz4 openssl pcre2 xz zlib zstd; do
+    opts+=(-D $o=enabled)
+  done
+  for o in apparmor audit bpf-framework elfutils gcrypt glib \
+      gnutls libarchive libcryptsetup libcurl libfido2 libidn2 \
+      microhttpd p11kit pam passwdqc polkit pwquality \
+      qrencode seccomp selinux tpm2 xenctrl xkbcommon \
+      importd remote; do
+    opts+=(-D $o=disabled)
+  done
+  meson setup build --prefix=/usr --buildtype=release "${opts[@]}" \
+    -D default-dnssec=no \
+    -D firstboot=false \
+    -D install-tests=false \
+    -D ldconfig=false \
+    -D sysusers=false \
+    -D rpmmacrosdir=no \
+    -D homed=disabled \
+    -D man=disabled \
+    -D mode=release \
+    -D split-bin=true \
+    -D pamconfdir=no \
+    -D dev-kvm-mode=0660 \
+    -D nobody-group=nogroup \
+    -D sysupdate=disabled \
+    -D ukify=disabled \
+    -D docdir=/usr/share/doc/systemd
+  ninja -C build
+}
+
+package_systemd-libs() {
+  pkgdesc="Libraries for talking to systemd and finding devices"
+  depends=(glibc libcap)
+  cd "$pkgbase-$pkgver"
+  DESTDIR="$srcdir/dest" ninja -C build install
+  cd "$srcdir/dest/usr"
+  install -d "$pkgdir"/usr/{include,lib/pkgconfig}
+  mv lib/lib{systemd,udev}.so* "$pkgdir/usr/lib"
+  mv lib/pkgconfig/lib{systemd,udev}.pc "$pkgdir/usr/lib/pkgconfig"
+  mv include/* "$pkgdir/usr/include"
+}
+
+package_systemd() {
+  depends=(systemd-libs glibc acl bzip2 filesystem gcc-libs kmod libcap
+           libxcrypt lz4 openssl pcre2 util-linux-libs xz zlib zstd)
+  backup=(etc/systemd/journald.conf etc/systemd/logind.conf etc/systemd/networkd.conf etc/systemd/oomd.conf
+          etc/systemd/resolved.conf etc/systemd/system.conf etc/systemd/timesyncd.conf etc/systemd/user.conf etc/systemd/sleep.conf
+          etc/systemd/coredump.conf etc/systemd/pstore.conf etc/udev/udev.conf)
+  cp -a dest/. "$pkgdir"
+  install -d "$pkgdir/usr/share/man"
+  tar -xf "$srcdir/systemd-man-pages-$pkgver.tar.xz" --no-same-owner \
+    --strip-components=1 -C "$pkgdir/usr/share/man"
+  install -Dm644 "$srcdir/10-sparrow.preset" -t "$pkgdir/usr/lib/systemd/system-preset"
+
+  # Keep the startup messages on the first console.
+  install -d "$pkgdir/usr/lib/systemd/system/getty@tty1.service.d"
+  printf '[Service]\nTTYVTDisallocate=no\n' \
+    > "$pkgdir/usr/lib/systemd/system/getty@tty1.service.d/noclear.conf"
+}

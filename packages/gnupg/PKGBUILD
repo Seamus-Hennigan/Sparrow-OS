@@ -1,0 +1,36 @@
+# Maintainer: Seamus Hennigan
+pkgname=gnupg
+pkgver=2.5.21
+pkgrel=1
+pkgdesc="Checks and makes signatures"
+arch=('x86_64')
+url="https://www.gnupg.org/"
+license=('GPL-3.0-or-later')
+depends=(glibc bzip2 libassuan libgcrypt libgpg-error libksba npth pinentry readline zlib)
+source=("https://www.gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.21.tar.bz2")
+sha256sums=('e3af2c8caa46a66a9329fa7c6880af260451914d819595beabc2c26597b31352')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --localstatedir=/var \
+    --sysconfdir=/etc \
+    --docdir=/usr/share/doc/gnupg \
+    --disable-ldap \
+    --disable-gnutls \
+    --disable-ntbtls \
+    --disable-sqlite \
+    --disable-tpm2d \
+    --disable-ccid-driver
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

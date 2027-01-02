@@ -4,37 +4,71 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Packages to build, or "all"
+        default: all
 
 permissions:
   contents: read
 
 jobs:
+  # Runs recipes, which can contain any code. It never gets the signing key.
   build:
-    runs-on: ubuntu-latest
-    container: archlinux:base-devel
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    outputs:
+      built: ${{ steps.build.outputs.built }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Update Arch
-        run: pacman -Syu --noconfirm
-
-      - name: Build as a normal user
+      - name: Build inside Sparrow
+        id: build
+        env:
+          ASKED: ${{ inputs.packages }}
+          OLD: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
-          useradd -m builder
-          chown -R builder packages
-          cd packages/sparrow-release
-          runuser -u builder -- makepkg --cleanbuild
+          if [[ -n $ASKED ]]; then
+            read -ra what <<< "$ASKED"
+          else
+            what=(--changed "$OLD")
+          fi
+          bash build/ci.sh "${what[@]}"
+          if compgen -G 'out/build/repo/*.pkg.tar.zst' > /dev/null; then
+            echo "built=yes" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.build.outputs.built == 'yes'
         with:
           name: unsigned
-          path: packages/*/*.pkg.tar.zst
+          path: out/build/repo/*.pkg.tar.zst
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs
+          path: out/build/log
+          if-no-files-found: ignore
+
+      # Only a full build makes this. It becomes the container for later builds
+      # when its checksum is put in build/container.env.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: next-container
+          path: out/build/container/build-container*
+          if-no-files-found: ignore
+
+  # Has the key, and runs nothing from the repo.
   sign:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.build.outputs.built == 'yes'
+    runs-on: ubuntu-26.04
     environment: signing
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -45,13 +79,18 @@ jobs:
       - name: Sign and verify
         env:
           SIGNING_KEY: ${{ secrets.SPARROW_SIGNING_KEY }}
+          FINGERPRINT: 2C2542F8F3F6A0AE70E5BFC25C1270E3C6C9D826
         run: |
           printf '%s' "$SIGNING_KEY" | gpg --batch --import
-          find out -name '*.pkg.tar.zst' -print0 |
-            while IFS= read -r -d '' pkg; do
-              gpg --batch --detach-sign --no-armor "$pkg"
-              gpg --batch --verify "$pkg.sig" "$pkg"
-            done
+          count=0
+          while IFS= read -r -d '' pkg; do
+            gpg --batch --local-user "$FINGERPRINT" --detach-sign --no-armor "$pkg"
+            gpg --batch --status-fd 1 --verify "$pkg.sig" "$pkg" 2>/dev/null | grep -q "VALIDSIG $FINGERPRINT"
+            sha256sum "$pkg"
+            count=$((count + 1))
+          done < <(find out -type f -name '*.pkg.tar.zst' -print0)
+          echo "$count packages signed"
+          (( count > 0 ))
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=libtool
+pkgver=2.6.2
+pkgrel=1
+pkgdesc="Helps build shared libraries"
+arch=('x86_64')
+url="https://www.gnu.org/software/libtool/"
+license=('GPL-2.0-or-later')
+depends=(glibc bash)
+source=("https://ftpmirror.gnu.org/libtool/libtool-2.6.2.tar.xz")
+sha256sums=('2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

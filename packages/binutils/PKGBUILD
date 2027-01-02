@@ -1,0 +1,47 @@
+# Maintainer: Seamus Hennigan
+pkgname=binutils
+pkgver=2.47
+pkgrel=1
+pkgdesc="Assembler, linker and related tools"
+arch=('x86_64')
+url="https://www.gnu.org/software/binutils/"
+license=('GPL-3.0-or-later')
+depends=(flex gcc-libs glibc zlib zstd)
+source=("https://sourceware.org/pub/binutils/releases/binutils-2.47.tar.xz")
+sha256sums=('154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff')
+
+prepare() {
+  mkdir -p "$pkgname-$pkgver/build"
+}
+
+build() {
+  cd "$pkgname-$pkgver/build"
+  ../configure --prefix=/usr \
+    --build=$CHOST \
+    --sysconfdir=/etc \
+    --enable-ld=default \
+    --enable-plugins \
+    --enable-shared \
+    --disable-werror \
+    --enable-64-bit-bfd \
+    --enable-new-dtags \
+    --with-system-zlib \
+    --with-zstd \
+    --without-debuginfod \
+    --without-msgpack \
+    --with-lib-path=/usr/lib \
+    --enable-default-hash-style=gnu
+  make tooldir=/usr
+}
+
+check() {
+  cd "$pkgname-$pkgver/build"
+  make -k check
+}
+
+package() {
+  cd "$pkgname-$pkgver/build"
+  make tooldir=/usr DESTDIR="$pkgdir" install
+  rm -rf "$pkgdir"/usr/lib/lib{bfd,ctf,ctf-nobfd,gprofng,opcodes,sframe}.a \
+    "$pkgdir/usr/share/doc/gprofng"
+}

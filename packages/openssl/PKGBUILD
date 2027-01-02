@@ -1,0 +1,30 @@
+# Maintainer: Seamus Hennigan
+pkgname=openssl
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="Encryption and secure connections"
+arch=('x86_64')
+url="https://www.openssl.org/"
+license=('Apache-2.0')
+depends=(glibc zlib)
+makedepends=(perl)
+backup=(etc/ssl/openssl.cnf)
+source=("https://github.com/openssl/openssl/releases/download/openssl-4.0.1/openssl-4.0.1.tar.gz")
+sha256sums=('2db3f3a0d6ea4b59e1f094ace2c8cd536dffb87cdc39084c5afa1e6f7f37dd09')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./config --prefix=/usr --openssldir=/etc/ssl --libdir=lib shared zlib-dynamic
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" INSTALL_LIBS= MANSUFFIX=ssl \
+    install_sw install_ssldirs install_man_docs
+}

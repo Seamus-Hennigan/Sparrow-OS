@@ -1,0 +1,31 @@
+# Maintainer: Seamus Hennigan
+pkgname=file
+pkgver=5.48
+pkgrel=1
+pkgdesc="Tells what kind of file something is"
+arch=('x86_64')
+url="https://www.darwinsys.com/file/"
+license=('BSD-2-Clause')
+depends=(glibc zlib bzip2 xz zstd)
+source=("https://astron.com/pub/file/file-5.48.tar.gz")
+sha256sums=('ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --disable-libseccomp \
+    --disable-lzlib \
+    --disable-lrziplib
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

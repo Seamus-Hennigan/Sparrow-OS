@@ -1,0 +1,18 @@
+# Maintainer: Seamus Hennigan
+pkgname=man-pages
+pkgver=6.18
+pkgrel=1
+pkgdesc="Manual pages for Linux and the C library"
+arch=('any')
+url="https://www.kernel.org/doc/man-pages/"
+license=('GPL-2.0-or-later' 'BSD-3-Clause')
+options=(!strip)
+source=("https://www.kernel.org/pub/linux/docs/man-pages/man-pages-6.18.tar.xz")
+sha256sums=('c934fadc8b59748c68227a34f6581d2ddf8282b73cdcd52546c8cd88b74b24d1')
+
+package() {
+  cd "$pkgname-$pkgver"
+  # libxcrypt has its own, better pages for these.
+  rm -f man3/crypt*
+  make -R GIT=false prefix=/usr DESTDIR="$pkgdir" install
+}

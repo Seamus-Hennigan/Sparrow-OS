@@ -1,0 +1,34 @@
+# Maintainer: Seamus Hennigan
+pkgname=gawk
+pkgver=5.4.1
+pkgrel=1
+pkgdesc="Text processing language"
+arch=('x86_64')
+url="https://www.gnu.org/software/gawk/"
+license=('GPL-3.0-or-later')
+depends=(glibc readline mpfr gmp)
+source=("https://ftpmirror.gnu.org/gawk/gawk-5.4.1.tar.xz")
+sha256sums=('07f6f7342b7febe4313fc2c2542ad93d64fe20ad8717200109f105a826f5fd37')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  sed -i 's/extras//' Makefile.in
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+  rm -f "$pkgdir/usr/bin/gawk-$pkgver"
+  ln -s gawk.1 "$pkgdir/usr/share/man/man1/awk.1"
+}

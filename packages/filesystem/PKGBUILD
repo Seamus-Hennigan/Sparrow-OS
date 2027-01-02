@@ -1,0 +1,58 @@
+# Maintainer: Seamus Hennigan
+pkgname=filesystem
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Sparrow OS directory layout, accounts and default settings"
+arch=('any')
+url="https://github.com/Seamus-Hennigan/Sparrow-OS"
+license=('MIT')
+backup=(etc/passwd etc/group etc/shadow etc/gshadow etc/shells etc/profile etc/inputrc etc/hosts etc/nsswitch.conf etc/systemd/network/10-dhcp.network)
+source=("passwd"
+        "group"
+        "shells"
+        "hosts"
+        "nsswitch.conf"
+        "profile"
+        "inputrc"
+        "os-release"
+        "10-dhcp.network")
+sha256sums=('7817ee628fccd203d7f1bcc20f0afbbaaae615b5bc900314995da35764df0b47'
+            'f849124df7e75f23e48183be9797201a9bccbc51e3db576ac2dcbbc6d65a445b'
+            '4cc26708349348ad3520dae0e1046ef3d1b6eb823c9e1361aa24062d785595d8'
+            '458d22781e5b568a9966e61c9997bb9a7b3ca6739654ffa951efdec63ec13d9d'
+            'e0592b4353d35e53b0c3d49a2c7f14e213d502cf6081bf6a7d2e20b5f1505870'
+            '7842a7c813aa7593e343039fbb22c55727d49be6ae72e336d2f3856ebc3aad0a'
+            '18caf8e4ee4365a1a5a0803a97ada3946814f6463eaf0d935f651f113b362e5a'
+            'd46a380287df03ae36e0a1585dd8ed278a1d1381ff17e063a9cefe08a86e4a33'
+            '1d0b33e6350f908b4deeb3e5ae39fd042b30fd1a92d9a4b90797453d9c476d7d')
+
+package() {
+  cd "$pkgdir"
+  install -d boot dev etc/{opt,profile.d,systemd/network} home mnt opt proc run srv sys
+  install -d media usr/{bin,sbin,include,lib/{firmware,locale},libexec,src}
+  install -d usr/share/{dict,doc,info,locale,misc,terminfo,zoneinfo,man/man{1..8}}
+  install -d usr/local/{bin,sbin,include,lib,src,share/{info,locale,man/man{1..8}}}
+  install -d var/{cache,lib/{misc,locate,pacman},local,log,mail,opt,spool}
+  install -d -m 0750 root
+  install -d -m 1777 tmp var/tmp
+  chmod 0555 proc sys
+
+  # One real location for programs and libraries. The old paths point to it.
+  ln -s usr/bin bin
+  ln -s usr/sbin sbin
+  ln -s usr/lib lib
+  ln -s usr/lib lib64
+  ln -s ../run var/run
+  ln -s ../run/lock var/lock
+  ln -s ../proc/self/mounts etc/mtab
+
+  install -m644 "$srcdir"/{passwd,group,shells,hosts,nsswitch.conf,profile,inputrc} etc/
+  install -m644 "$srcdir/10-dhcp.network" etc/systemd/network/
+  install -m644 "$srcdir/os-release" usr/lib/os-release
+  ln -s ../usr/lib/os-release etc/os-release
+
+  # Every account starts locked. The install step sets the root password.
+  awk -F: '{ print $1 ":*:::::::" }' etc/passwd > etc/shadow
+  awk -F: '{ print $1 ":!::" }' etc/group > etc/gshadow
+  chmod 600 etc/{shadow,gshadow}
+}

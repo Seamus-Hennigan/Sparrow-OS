@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=bc
+pkgver=7.0.3
+pkgrel=1
+pkgdesc="Command-line calculator"
+arch=('x86_64')
+url="https://github.com/gavinhoward/bc"
+license=('BSD-2-Clause')
+depends=(glibc readline)
+source=("https://github.com/gavinhoward/bc/releases/download/7.0.3/bc-7.0.3.tar.xz")
+sha256sums=('91eb74caed0ee6655b669711a4f350c25579778694df248e28363318e03c7fc4')
+
+build() {
+  cd "$pkgname-$pkgver"
+  CC='gcc -std=c99' ./configure --prefix=/usr -G -O3 -r
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

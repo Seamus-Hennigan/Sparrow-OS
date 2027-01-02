@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=gzip
+pkgver=1.14
+pkgrel=1
+pkgdesc="Compression program"
+arch=('x86_64')
+url="https://www.gnu.org/software/gzip/"
+license=('GPL-3.0-or-later')
+depends=(glibc)
+source=("https://ftpmirror.gnu.org/gzip/gzip-1.14.tar.xz")
+sha256sums=('01a7b881bd220bfdf615f97b8718f80bdfd3f6add385b993dcf6efd14e8c0ac6')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

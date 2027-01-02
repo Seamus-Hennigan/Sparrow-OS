@@ -1,0 +1,13 @@
+# Maintainer: Seamus Hennigan
+pkgname=sparrow-base
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Everything a Sparrow system needs to start"
+arch=('any')
+url="https://github.com/Seamus-Hennigan/Sparrow-OS"
+license=('MIT')
+depends=(filesystem iana-etc tzdata glibc zlib bzip2 xz lz4 zstd ncurses readline pcre2 gmp mpfr attr acl libcap libxcrypt openssl bash coreutils sed grep gawk findutils diffutils gzip tar less file man-pages psmisc gdbm expat libffi inetutils shadow libelf kmod groff libpipeline iproute2 kbd vim util-linux systemd dbus man-db procps-ng e2fsprogs dosfstools libarchive libtasn1 p11-kit make-ca libunistring libidn2 libpsl curl libgpg-error libgcrypt libassuan libksba npth pinentry gnupg gpgme pacman linux grub sparrow-release gcc-libs)
+
+package() {
+  :
+}

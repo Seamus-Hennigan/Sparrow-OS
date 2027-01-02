@@ -1,0 +1,28 @@
+# Maintainer: Seamus Hennigan
+pkgname=bison
+pkgver=3.8.2
+pkgrel=1
+pkgdesc="Makes parsers"
+arch=('x86_64')
+url="https://www.gnu.org/software/bison/"
+license=('GPL-3.0-or-later')
+depends=(gettext glibc m4)
+source=("https://ftpmirror.gnu.org/bison/bison-3.8.2.tar.xz")
+sha256sums=('9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --docdir=/usr/share/doc/bison
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

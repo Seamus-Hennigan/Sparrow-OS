@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=texinfo
+pkgver=7.3
+pkgrel=1
+pkgdesc="Makes info pages"
+arch=('x86_64')
+url="https://www.gnu.org/software/texinfo/"
+license=('GPL-3.0-or-later')
+depends=(glibc libunistring ncurses perl)
+source=("https://ftpmirror.gnu.org/texinfo/texinfo-7.3.tar.xz")
+sha256sums=('51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

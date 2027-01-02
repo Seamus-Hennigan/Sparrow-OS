@@ -1,0 +1,57 @@
+# Maintainer: Seamus Hennigan
+pkgname=linux
+pkgver=7.1.8
+pkgrel=1
+pkgdesc="The Linux kernel"
+arch=('x86_64')
+url="https://www.kernel.org/"
+license=('GPL-2.0-only')
+depends=(kmod)
+makedepends=(bc bison flex libelf openssl perl)
+options=(!strip)
+source=("https://www.kernel.org/pub/linux/kernel/v7.x/linux-7.1.8.tar.xz"
+        "sparrow.config")
+sha256sums=('ff01dcb449279d5b4cfccdb01fee639cf5ff1803f1749a77844dd33915422c49'
+            'fe424db8ef0aef4a4915ac067fcbaf00e51aad39eba0358f9f9b6b229f1ab098')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  make mrproper
+  make x86_64_defconfig
+  scripts/kconfig/merge_config.sh -m .config "$srcdir/sparrow.config"
+  make olddefconfig
+
+  # Stop if the kernel dropped a setting, instead of finding out at startup.
+  local line lost=0
+  while read -r line; do
+    [[ $line == CONFIG_*=* || $line == '# CONFIG_'* ]] || continue
+    if [[ $line == '#'* ]]; then
+      line=${line#\# }; line=${line%% *}
+      grep -q "^$line=" .config || continue
+    else
+      grep -qx "$line" .config && continue
+    fi
+    echo "kernel setting not applied: $line"; lost=1
+  done < "$srcdir/sparrow.config"
+  (( ! lost ))
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  # Keep this machine's name, user and the time out of the kernel.
+  export KBUILD_BUILD_HOST=sparrow KBUILD_BUILD_USER=builder
+  export KBUILD_BUILD_TIMESTAMP="@${SOURCE_DATE_EPOCH:-0}"
+  make bzImage modules
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  local v
+  v=$(make -s kernelrelease)
+  install -Dm644 arch/x86/boot/bzImage "$pkgdir/boot/vmlinuz-sparrow"
+  install -Dm644 .config "$pkgdir/boot/config-$v"
+  make INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 DEPMOD=/bin/true modules_install
+  rm -f "$pkgdir/usr/lib/modules/$v"/{build,source}
+  # The list of what each module needs, made here because pacman has no hook for it.
+  depmod -b "$pkgdir/usr" "$v"
+}

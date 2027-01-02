@@ -1,0 +1,28 @@
+# Maintainer: Seamus Hennigan
+pkgname=less
+pkgver=704
+pkgrel=1
+pkgdesc="Shows text one page at a time"
+arch=('x86_64')
+url="https://www.greenwoodsoftware.com/less/"
+license=('GPL-3.0-or-later' 'BSD-2-Clause')
+depends=(glibc ncurses)
+source=("https://www.greenwoodsoftware.com/less/less-704.tar.gz")
+sha256sums=('20a0b0a2bb2525fa53c7eee9beb854b4c9cf172eabb209af7020743547bfe9fb')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --sysconfdir=/etc
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

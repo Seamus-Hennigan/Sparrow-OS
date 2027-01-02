@@ -1,0 +1,50 @@
+# Maintainer: Seamus Hennigan
+pkgname=grub
+pkgver=2.14
+pkgrel=1
+pkgdesc="Starts the system, on both BIOS and UEFI PCs"
+arch=('x86_64')
+url="https://www.gnu.org/software/grub/"
+license=('GPL-3.0-or-later')
+depends=(bash glibc libtasn1 xz coreutils gawk grep sed)
+makedepends=(bison flex python gettext texinfo)
+options=(!strip)
+source=("https://ftpmirror.gnu.org/grub/grub-2.14.tar.xz")
+sha256sums=('bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  # The book's fix for the current linker.
+  sed 's/--image-base/--nonexist-linker-option/' -i configure
+}
+
+build() {
+  # GRUB is not an ordinary program and breaks with ordinary compiler settings.
+  unset CFLAGS CPPFLAGS CXXFLAGS LDFLAGS
+  # Old PCs start through BIOS. New ones use 64-bit UEFI, and a few use 32-bit UEFI.
+  local t
+  for t in i386-pc x86_64-efi i386-efi; do
+    mkdir -p "build-$t"
+    (cd "build-$t"
+     "../$pkgname-$pkgver/configure" --prefix=/usr \
+       --sysconfdir=/etc \
+       --target=${t%-*} \
+       --with-platform=${t#*-} \
+       --disable-efiemu \
+       --disable-werror \
+       --disable-device-mapper \
+       --disable-grub-mount \
+       --disable-grub-mkfont \
+       --disable-libzfs
+     make)
+  done
+}
+
+package() {
+  local t
+  for t in i386-efi x86_64-efi i386-pc; do
+    make -C "build-$t" DESTDIR="$pkgdir" install
+    rm -f "$pkgdir/usr/lib/grub/$t"/{*.module,*.image,kernel.exec,gdb_grub,gmodule.pl}
+  done
+  strip --strip-all "$pkgdir"/usr/bin/* "$pkgdir"/usr/sbin/* 2>/dev/null || true
+}

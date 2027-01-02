@@ -1,0 +1,62 @@
+# Maintainer: Seamus Hennigan
+pkgname=glibc
+pkgver=2.44
+pkgrel=1
+pkgdesc="The C library every program uses"
+arch=('x86_64')
+url="https://www.gnu.org/software/libc/"
+license=('GPL-2.0-or-later' 'LGPL-2.1-or-later')
+depends=(filesystem tzdata)
+makedepends=(linux-api-headers python)
+backup=(etc/ld.so.conf)
+options=(staticlibs)
+source=("https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
+        "https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-fhs-1.patch"
+        "https://www.linuxfromscratch.org/patches/lfs/13.1/glibc-2.44-upstream_fixes-1.patch")
+sha256sums=('37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667'
+            '643552db030e2f2d7ffde4f558e0f5f83d3fabf34a2e0e56ebdb49750ac27b0d'
+            '500567ff0a22e295bfe3b55e9b397796f71a19f01e1ff7fb29c9189482ee1809')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  patch -Np1 -i ../glibc-fhs-1.patch
+  patch -Np1 -i ../glibc-2.44-upstream_fixes-1.patch
+  mkdir -p build
+}
+
+build() {
+  cd "$pkgname-$pkgver/build"
+  echo "rootsbindir=/usr/sbin" > configparms
+  ../configure --prefix=/usr \
+    --disable-werror \
+    --disable-nscd \
+    libc_cv_slibdir=/usr/lib \
+    --enable-stack-protector=strong \
+    --enable-kernel=5.10
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver/build"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+  sed '/RTLDLIST=/s@/usr@@g' -i "$pkgdir/usr/bin/ldd"
+  rm -f "$pkgdir/etc/ld.so.cache"
+
+  # Two languages to start with. Add more with localedef: the sources for
+  # all of them are in /usr/share/i18n.
+  install -d "$pkgdir/usr/lib/locale"
+  local l
+  for l in C en_US; do
+    I18NPATH="$pkgdir/usr/share/i18n" localedef --prefix="$pkgdir" \
+      --no-archive -i $l -f UTF-8 $l.UTF-8
+  done
+
+  install -d "$pkgdir/etc/ld.so.conf.d"
+  printf '%s\n' /usr/local/lib /opt/lib 'include /etc/ld.so.conf.d/*.conf' \
+    > "$pkgdir/etc/ld.so.conf"
+}

@@ -1,0 +1,30 @@
+# Maintainer: Seamus Hennigan
+pkgname=pkgconf
+pkgver=3.0.5
+pkgrel=1
+pkgdesc="Tells builds where libraries are"
+arch=('x86_64')
+url="http://pkgconf.org/"
+license=('ISC')
+depends=(glibc)
+makedepends=(meson ninja)
+source=("https://distfiles.ariadne.space/pkgconf/pkgconf-3.0.5.tar.xz")
+sha256sums=('3acd3a8a3cce65a8d620321855d92fb602e026cbe8e13ee36bdec58483b59ace')
+
+build() {
+  cd "$pkgname-$pkgver"
+  meson setup build --prefix=/usr --buildtype=release
+  ninja -C build
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  meson test -C build
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+  ln -s pkgconf "$pkgdir/usr/bin/pkg-config"
+  ln -s pkgconf.1 "$pkgdir/usr/share/man/man1/pkg-config.1"
+}

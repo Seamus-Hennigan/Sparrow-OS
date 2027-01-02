@@ -1,0 +1,28 @@
+# Maintainer: Seamus Hennigan
+pkgname=automake
+pkgver=1.18.1
+pkgrel=1
+pkgdesc="Makes Makefiles"
+arch=('any')
+url="https://www.gnu.org/software/automake/"
+license=('GPL-2.0-or-later')
+depends=(bash perl autoconf)
+source=("https://ftpmirror.gnu.org/automake/automake-1.18.1.tar.xz")
+sha256sums=('168aa363278351b89af56684448f525a5bce5079d0b6842bd910fdd3f1646887')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --docdir=/usr/share/doc/automake
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

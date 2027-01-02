@@ -1,0 +1,6 @@
+NAME="Sparrow OS"
+VERSION="0.1.0 pre-alpha"
+ID=sparrow
+PRETTY_NAME="Sparrow OS 0.1.0 pre-alpha"
+VERSION_ID=0.1.0
+HOME_URL="https://github.com/Seamus-Hennigan/Sparrow-OS"
