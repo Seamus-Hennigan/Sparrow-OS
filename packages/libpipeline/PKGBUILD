@@ -1,0 +1,28 @@
+# Maintainer: Seamus Hennigan
+pkgname=libpipeline
+pkgver=1.5.8
+pkgrel=1
+pkgdesc="Runs chains of commands"
+arch=('x86_64')
+url="https://libpipeline.gitlab.io/libpipeline/"
+license=('GPL-3.0-or-later')
+depends=(glibc)
+source=("https://download.savannah.gnu.org/releases/libpipeline/libpipeline-1.5.8.tar.gz")
+sha256sums=('1b1203ca152ccd63983c3f2112f7fe6fa5afd453218ede5153d1b31e11bb8405')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

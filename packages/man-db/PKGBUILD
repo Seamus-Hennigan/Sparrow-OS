@@ -1,0 +1,38 @@
+# Maintainer: Seamus Hennigan
+pkgname=man-db
+pkgver=2.13.1
+pkgrel=1
+pkgdesc="Reads manual pages"
+arch=('x86_64')
+url="https://man-db.nongnu.org/"
+license=('GPL-2.0-or-later')
+depends=(glibc gdbm groff less libpipeline zlib gzip)
+backup=(etc/man_db.conf)
+source=("https://download.savannah.gnu.org/releases/man-db/man-db-2.13.1.tar.xz")
+sha256sums=('8afebb6f7eb6bb8542929458841f5c7e6f240e30c86358c1fbcefbea076c87d9')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --docdir=/usr/share/doc/man-db \
+    --sysconfdir=/etc \
+    --disable-setuid \
+    --enable-cache-owner=bin \
+    --without-libseccomp \
+    --with-systemdsystemunitdir=/usr/lib/systemd/system \
+    --with-systemdtmpfilesdir=/usr/lib/tmpfiles.d \
+    --with-browser=/usr/bin/lynx \
+    --with-vgrind=/usr/bin/vgrind \
+    --with-grap=/usr/bin/grap
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

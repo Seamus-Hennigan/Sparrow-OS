@@ -1,0 +1,77 @@
+# Maintainer: Seamus Hennigan
+pkgbase=util-linux
+pkgname=(util-linux-libs util-linux)
+pkgver=2.42.2
+pkgrel=1
+pkgdesc="Disks, mounting, logins and many small tools"
+arch=('x86_64')
+url="https://github.com/util-linux/util-linux"
+license=('GPL-2.0-or-later' 'BSD-3-Clause')
+makedepends=(systemd)
+source=("https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.2.tar.xz")
+sha256sums=('03a05d3adf9602ef128f2da05b84b3205ce60c351e5737c0370f74000679ce8a')
+
+build() {
+  cd "$pkgbase-$pkgver"
+  ./configure --prefix=/usr \
+    --bindir=/usr/bin \
+    --libdir=/usr/lib \
+    --runstatedir=/run \
+    --sbindir=/usr/sbin \
+    --localstatedir=/var \
+    --disable-chfn-chsh \
+    --disable-login \
+    --disable-nologin \
+    --disable-su \
+    --disable-setpriv \
+    --disable-runuser \
+    --disable-pylibmount \
+    --disable-liblastlog2 \
+    --disable-makeinstall-chown \
+    --disable-makeinstall-setuid \
+    --disable-static \
+    --without-python \
+    --without-cryptsetup \
+    --without-selinux \
+    --without-audit \
+    --without-cap-ng \
+    --without-econf \
+    ADJTIME_PATH=/var/lib/hwclock/adjtime \
+    --docdir=/usr/share/doc/util-linux
+  make
+  rm -rf ../dest
+  # Owners and special permissions are set below, when the packages are made.
+  make DESTDIR="$PWD/../dest" install
+}
+
+check() {
+  cd "$pkgbase-$pkgver"
+  make -k check
+}
+
+# systemd needs these libraries and util-linux needs systemd, so both keep
+# their libraries in separate packages.
+package_util-linux-libs() {
+  pkgdesc="Disk, mount and ID libraries from util-linux"
+  depends=(glibc systemd-libs)
+  cd dest
+  install -d "$pkgdir"/usr/{lib/pkgconfig,include,share/man/man3}
+  local l
+  for l in blkid fdisk mount smartcols uuid; do
+    cp -a usr/lib/lib$l.so* "$pkgdir/usr/lib"
+    cp -a usr/lib/pkgconfig/$l.pc "$pkgdir/usr/lib/pkgconfig"
+    cp -a usr/include/$l "$pkgdir/usr/include" 2>/dev/null ||
+      cp -a usr/include/lib$l "$pkgdir/usr/include"
+  done
+  cp -a usr/share/man/man3/. "$pkgdir/usr/share/man/man3"
+}
+
+package_util-linux() {
+  depends=(util-linux-libs glibc libxcrypt ncurses readline zlib systemd file)
+  cp -a dest/. "$pkgdir"
+  rm -rf "$pkgdir"/usr/{include,lib/pkgconfig,share/man/man3}
+  rm -f "$pkgdir"/usr/lib/lib*.{so*,la}
+  chmod 4755 "$pkgdir"/usr/bin/{mount,umount}
+  chgrp tty "$pkgdir/usr/bin/wall"
+  chmod 2755 "$pkgdir/usr/bin/wall"
+}

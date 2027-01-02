@@ -1,0 +1,35 @@
+# Maintainer: Seamus Hennigan
+pkgname=bzip2
+pkgver=1.0.8
+pkgrel=1
+pkgdesc="Compression program and library"
+arch=('x86_64')
+url="https://sourceware.org/bzip2/"
+license=('bzip2-1.0.6')
+depends=(glibc)
+source=("https://www.sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz")
+sha256sums=('ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  sed -i 's@\(ln -s -f \)$(PREFIX)/bin/@\1@' Makefile
+  sed -i 's@(PREFIX)/man@(PREFIX)/share/man@g' Makefile
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  make -f Makefile-libbz2_so
+  make clean
+  make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make PREFIX="$pkgdir/usr" install
+  cp -a libbz2.so.* "$pkgdir/usr/lib"
+  ln -sf libbz2.so.1.0.8 "$pkgdir/usr/lib/libbz2.so"
+  ln -sf libbz2.so.1.0.8 "$pkgdir/usr/lib/libbz2.so.1"
+  install -m755 bzip2-shared "$pkgdir/usr/bin/bzip2"
+  ln -sf bzip2 "$pkgdir/usr/bin/bzcat"
+  ln -sf bzip2 "$pkgdir/usr/bin/bunzip2"
+}

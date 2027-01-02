@@ -1,0 +1,26 @@
+# Maintainer: Seamus Hennigan
+pkgname=zstd
+pkgver=1.5.7
+pkgrel=1
+pkgdesc="Fast compression used by packages and the kernel"
+arch=('x86_64')
+url="https://facebook.github.io/zstd/"
+license=('BSD-3-Clause')
+depends=(glibc zlib xz lz4)
+source=("https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz")
+sha256sums=('eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3')
+
+build() {
+  cd "$pkgname-$pkgver"
+  make prefix=/usr
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make prefix=/usr DESTDIR="$pkgdir" install
+}

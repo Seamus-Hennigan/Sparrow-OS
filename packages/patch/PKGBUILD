@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=patch
+pkgver=2.8
+pkgrel=1
+pkgdesc="Applies changes to source files"
+arch=('x86_64')
+url="https://www.gnu.org/software/patch/"
+license=('GPL-3.0-or-later')
+depends=(glibc attr)
+source=("https://ftpmirror.gnu.org/patch/patch-2.8.tar.xz")
+sha256sums=('f87cee69eec2b4fcbf60a396b030ad6aa3415f192aa5f7ee84cad5e11f7f5ae3')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

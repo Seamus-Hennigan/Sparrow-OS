@@ -1,0 +1,6 @@
+# Which services start with Sparrow. The first matching line wins.
+# These only help container tools and remote user databases, and the base has neither.
+disable systemd-nsresourced.*
+disable systemd-userdbd.*
+# Starting must never wait for the network.
+disable systemd-networkd-wait-online.service

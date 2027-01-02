@@ -1,0 +1,47 @@
+# Maintainer: Seamus Hennigan
+pkgname=e2fsprogs
+pkgver=1.47.4
+pkgrel=1
+pkgdesc="Makes, checks and repairs ext4 disks"
+arch=('x86_64')
+url="https://e2fsprogs.sourceforge.net/"
+license=('GPL-2.0-or-later' 'LGPL-2.0-or-later')
+depends=(glibc util-linux-libs)
+makedepends=(texinfo)
+backup=(etc/mke2fs.conf etc/e2scrub.conf)
+source=("https://downloads.sourceforge.net/project/e2fsprogs/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.gz")
+sha256sums=('2cec05f39c20ee621f14926195664e66e6017190ac8e4bbdb16d86082e43c5da')
+
+prepare() {
+  mkdir -p "$pkgname-$pkgver/build"
+  cd "$pkgname-$pkgver"
+  # GRUB cannot start from a disk that uses this option.
+  sed 's/metadata_csum_seed,//' -i misc/mke2fs.conf.in
+}
+
+build() {
+  cd "$pkgname-$pkgver/build"
+  ../configure --prefix=/usr \
+    --sysconfdir=/etc \
+    --enable-elf-shlibs \
+    --disable-libblkid \
+    --disable-libuuid \
+    --disable-uuidd \
+    --disable-fsck \
+    --disable-fuse2fs \
+    --without-libarchive \
+    --with-crond-dir=no \
+    --with-udev-rules-dir=/usr/lib/udev/rules.d \
+    --with-systemd-unit-dir=/usr/lib/systemd/system
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver/build"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver/build"
+  make DESTDIR="$pkgdir" install
+}

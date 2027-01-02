@@ -1,0 +1,35 @@
+# Maintainer: Seamus Hennigan
+pkgname=groff
+pkgver=1.24.1
+pkgrel=1
+pkgdesc="Formats manual pages"
+arch=('x86_64')
+url="https://www.gnu.org/software/groff/"
+license=('GPL-3.0-or-later')
+depends=(glibc gcc-libs)
+makedepends=(perl texinfo)
+source=("https://ftpmirror.gnu.org/groff/groff-1.24.1.tar.gz")
+sha256sums=('74e2819795b6aff431aeac983d63a9c8968eeaba2a2eba7df8ba4c7b41e7cfd8')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  # letter is the US paper size. Change it to A4 elsewhere.
+  export PAGE=letter
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --without-x
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

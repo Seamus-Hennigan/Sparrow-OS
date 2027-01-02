@@ -1,0 +1,35 @@
+# Maintainer: Seamus Hennigan
+pkgname=libxcrypt
+pkgver=4.5.2
+pkgrel=1
+pkgdesc="Password hashing library"
+arch=('x86_64')
+url="https://github.com/besser82/libxcrypt"
+license=('LGPL-2.1-or-later')
+depends=(glibc)
+source=("https://github.com/besser82/libxcrypt/releases/download/v4.5.2/libxcrypt-4.5.2.tar.xz")
+sha256sums=('71513a31c01a428bccd5367a32fd95f115d6dac50fb5b60c779d5c7942aec071')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  sed -i '/strchr/s/const//' lib/crypt-{sm3,gost}-yescrypt.c
+  mkdir -p build-new build-old
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  local opts=(--prefix=/usr --enable-hashes=strong,glibc --disable-static --disable-failure-tokens)
+  (cd build-new; ../configure "${opts[@]}" --enable-obsolete-api=no; make)
+  # libcrypt.so.1, for programs built against the old interface.
+  (cd build-old; ../configure "${opts[@]}" --enable-obsolete-api=glibc; make)
+}
+
+check() {
+  make -C "$pkgname-$pkgver/build-new" check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make -C build-new DESTDIR="$pkgdir" install
+  cp -a build-old/.libs/libcrypt.so.1* "$pkgdir/usr/lib"
+}

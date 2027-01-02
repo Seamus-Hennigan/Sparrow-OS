@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=zlib
+pkgver=1.3.2
+pkgrel=1
+pkgdesc="Compression library"
+arch=('x86_64')
+url="https://zlib.net/"
+license=('Zlib')
+depends=(glibc)
+source=("https://zlib.net/fossils/zlib-1.3.2.tar.gz")
+sha256sums=('bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

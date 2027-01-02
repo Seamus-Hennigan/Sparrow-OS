@@ -1,0 +1,33 @@
+# Maintainer: Seamus Hennigan
+pkgname=tzdata
+pkgver=2026c
+pkgrel=1
+pkgdesc="Time zone data"
+arch=('any')
+url="https://www.iana.org/time-zones"
+license=('LicenseRef-Public-Domain')
+depends=(filesystem)
+makedepends=(glibc)
+noextract=('tzdata2026c.tar.gz')
+source=("https://www.iana.org/time-zones/repository/releases/tzdata2026c.tar.gz")
+sha256sums=('e4a178a4477f3d0ea77cc31828ff72aa38feff8d61aa13e7e99e142e9d902be4')
+
+prepare() {
+  # The archive has no folder of its own.
+  mkdir -p tz
+  tar -xf tzdata$pkgver.tar.gz -C tz
+}
+
+package() {
+  cd tz
+  local zi="$pkgdir/usr/share/zoneinfo" region
+  install -d "$zi"
+  for region in etcetera southamerica northamerica europe africa antarctica \
+      asia australasia backward; do
+    zic -L /dev/null -d "$zi" $region
+  done
+  # The book also installs "posix" and "right" copies of every zone.
+  # Almost nothing uses them, so they are left out.
+  install -m644 zone.tab zone1970.tab iso3166.tab "$zi"
+  zic -d "$zi" -p America/New_York
+}

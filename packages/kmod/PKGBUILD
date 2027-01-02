@@ -1,0 +1,29 @@
+# Maintainer: Seamus Hennigan
+pkgname=kmod
+pkgver=34.2
+pkgrel=1
+pkgdesc="Loads kernel modules"
+arch=('x86_64')
+url="https://github.com/kmod-project/kmod"
+license=('LGPL-2.1-or-later')
+depends=(glibc zlib xz zstd openssl)
+makedepends=(meson ninja)
+source=("https://www.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.2.tar.xz")
+sha256sums=('5a5d5073070cc7e0c7a7a3c6ec2a0e1780850c8b47b3e3892226b93ffcb9cb54')
+
+build() {
+  cd "$pkgname-$pkgver"
+  meson setup build --prefix=/usr --buildtype=release \
+    -Dmanpages=false
+  ninja -C build
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  meson test -C build
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+}

@@ -1,0 +1,50 @@
+# Maintainer: Seamus Hennigan
+pkgname=perl
+pkgver=5.44.0
+pkgrel=1
+pkgdesc="The Perl programming language"
+arch=('x86_64')
+url="https://www.perl.org/"
+license=('Artistic-1.0-Perl OR GPL-1.0-or-later')
+depends=(glibc bzip2 gdbm libxcrypt zlib)
+source=("https://www.cpan.org/src/5.0/perl-5.44.0.tar.xz")
+sha256sums=('505cf43912e9480495c344c70260452e32aa2a73c546a026b3f100053b23ce91')
+
+build() {
+  cd "$pkgname-$pkgver"
+  export BUILD_ZLIB=False BUILD_BZIP2=0
+  local v=${pkgver%.*}
+  sh Configure -des \
+    -D prefix=/usr \
+    -D vendorprefix=/usr \
+    -D privlib=/usr/lib/perl5/$v/core_perl \
+    -D archlib=/usr/lib/perl5/$v/core_perl \
+    -D sitelib=/usr/lib/perl5/$v/site_perl \
+    -D sitearch=/usr/lib/perl5/$v/site_perl \
+    -D vendorlib=/usr/lib/perl5/$v/vendor_perl \
+    -D vendorarch=/usr/lib/perl5/$v/vendor_perl \
+    -D man1dir=/usr/share/man/man1 \
+    -D man3dir=/usr/share/man/man3 \
+    -D pager="/usr/bin/less -isR" \
+    -D optimize="$CFLAGS" \
+    -D myhostname=sparrow \
+    -D mydomain=.local \
+    -D perladmin=root@sparrow.local \
+    -D cf_email=root@sparrow.local \
+    -D useshrplib \
+    -D usethreads
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make test_harness
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  export BUILD_ZLIB=False BUILD_BZIP2=0
+  make DESTDIR="$pkgdir" install
+  rm -f "$pkgdir/usr/bin/perl$pkgver"
+  ln -s perl "$pkgdir/usr/bin/perl$pkgver"
+}

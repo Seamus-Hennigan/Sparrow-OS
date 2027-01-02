@@ -1,0 +1,40 @@
+# Maintainer: Seamus Hennigan
+pkgname=gmp
+pkgver=6.3.0
+pkgrel=1
+pkgdesc="Arithmetic on very large numbers"
+arch=('x86_64')
+url="https://gmplib.org/"
+license=('LGPL-3.0-or-later' 'GPL-2.0-or-later')
+depends=(glibc gcc-libs)
+source=("https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.xz")
+sha256sums=('a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898')
+
+prepare() {
+  cd "$pkgname-$pkgver"
+  sed -i '/long long t1;/,+1s/()/(...)/' configure
+}
+
+build() {
+  cd "$pkgname-$pkgver"
+  # --enable-fat includes code for many processors and picks the right one
+  # when a program starts, so the package works on any x86-64 PC. The book's
+  # --host=none-linux-gnu is also portable, but uses only slow generic code.
+  ./configure --prefix=/usr \
+    --build=$CHOST \
+    --enable-fat \
+    --enable-cxx \
+    --disable-static \
+    --docdir=/usr/share/doc/gmp
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

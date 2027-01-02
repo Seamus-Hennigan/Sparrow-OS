@@ -1,0 +1,32 @@
+# Maintainer: Seamus Hennigan
+pkgname=gettext
+pkgver=1.0
+pkgrel=1
+pkgdesc="Translation tools"
+arch=('x86_64')
+url="https://www.gnu.org/software/gettext/"
+license=('GPL-3.0-or-later')
+depends=(glibc gcc-libs acl ncurses)
+source=("https://ftpmirror.gnu.org/gettext/gettext-1.0.tar.xz")
+sha256sums=('71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --docdir=/usr/share/doc/gettext \
+    --with-included-libunistring \
+    --with-included-libxml
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+  chmod 0755 "$pkgdir/usr/lib/preloadable_libintl.so"
+}

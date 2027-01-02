@@ -1,0 +1,26 @@
+# Maintainer: Seamus Hennigan
+pkgname=lz4
+pkgver=1.10.0
+pkgrel=1
+pkgdesc="Very fast compression library"
+arch=('x86_64')
+url="https://lz4.org/"
+license=('GPL-2.0-or-later' 'BSD-2-Clause')
+depends=(glibc)
+source=("https://github.com/lz4/lz4/releases/download/v1.10.0/lz4-1.10.0.tar.gz")
+sha256sums=('537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b')
+
+build() {
+  cd "$pkgname-$pkgver"
+  make BUILD_STATIC=no PREFIX=/usr
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make -j1 check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make BUILD_STATIC=no PREFIX=/usr DESTDIR="$pkgdir" install
+}

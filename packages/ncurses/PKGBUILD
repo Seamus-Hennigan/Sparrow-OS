@@ -1,0 +1,38 @@
+# Maintainer: Seamus Hennigan
+pkgname=ncurses
+pkgver=6.6
+pkgrel=1
+pkgdesc="Library for text-mode programs"
+arch=('x86_64')
+url="https://invisible-island.net/ncurses/"
+license=('X11-distribute-modifications-variant')
+depends=(glibc gcc-libs)
+source=("https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz")
+sha256sums=('355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --mandir=/usr/share/man \
+    --with-shared \
+    --without-debug \
+    --without-normal \
+    --with-cxx-shared \
+    --enable-pc-files \
+    --with-pkg-config-libdir=/usr/lib/pkgconfig
+  make
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+  sed -e 's/^#if.*XOPEN.*$/#if 1/' -i "$pkgdir/usr/include/curses.h"
+  # Programs that ask for the older library names get the same library.
+  # The book's extra version 5 libraries are left out: nothing here uses them.
+  local lib
+  for lib in ncurses form panel menu; do
+    ln -s lib${lib}w.so "$pkgdir/usr/lib/lib$lib.so"
+    ln -s ${lib}w.pc "$pkgdir/usr/lib/pkgconfig/$lib.pc"
+  done
+  ln -s libncursesw.so "$pkgdir/usr/lib/libcurses.so"
+}

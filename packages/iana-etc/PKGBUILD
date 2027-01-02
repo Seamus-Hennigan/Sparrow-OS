@@ -1,0 +1,17 @@
+# Maintainer: Seamus Hennigan
+pkgname=iana-etc
+pkgver=20260805
+pkgrel=1
+pkgdesc="Names for network services and protocols"
+arch=('any')
+url="https://github.com/Mic92/iana-etc"
+license=('MIT')
+depends=(filesystem)
+backup=(etc/services etc/protocols)
+source=("https://github.com/Mic92/iana-etc/releases/download/20260805/iana-etc-20260805.tar.gz")
+sha256sums=('29270860664e324107537f32ea476a333ca52d71b59c74bc06ecc3b0fa9cf490')
+
+package() {
+  cd "$pkgname-$pkgver"
+  install -Dm644 services protocols -t "$pkgdir/etc"
+}

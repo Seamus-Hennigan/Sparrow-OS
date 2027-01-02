@@ -1,0 +1,29 @@
+# Maintainer: Seamus Hennigan
+pkgname=libffi
+pkgver=3.8.0
+pkgrel=1
+pkgdesc="Lets programs call functions chosen at run time"
+arch=('x86_64')
+url="https://sourceware.org/libffi/"
+license=('MIT')
+depends=(glibc)
+source=("https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz")
+sha256sums=('7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --without-gcc-arch
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

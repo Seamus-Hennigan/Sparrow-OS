@@ -1,0 +1,36 @@
+# Maintainer: Seamus Hennigan
+pkgname=pacman
+pkgver=7.1.0
+pkgrel=1
+pkgdesc="Installs, updates and removes packages"
+arch=('x86_64')
+url="https://gitlab.archlinux.org/pacman/pacman"
+license=('GPL-2.0-or-later')
+depends=(bash coreutils curl gawk glibc gnupg gpgme grep libarchive openssl sed)
+makedepends=(meson ninja gettext)
+backup=(etc/pacman.conf etc/makepkg.conf)
+source=("https://gitlab.archlinux.org/pacman/pacman/-/releases/v7.1.0/downloads/pacman-7.1.0.tar.xz")
+sha256sums=('530e50d7edbb2a22581c6d6707d2113240276c1bec4ee39a99488e1243c32171')
+
+build() {
+  cd "$pkgname-$pkgver"
+  meson setup build --prefix=/usr \
+    --buildtype=release \
+    -D doc=disabled \
+    -D doxygen=disabled \
+    -D gpgme=enabled \
+    -D curl=enabled \
+    -D crypto=openssl \
+    -D file-seccomp=disabled \
+    -D pkg-ext=.pkg.tar.zst \
+    -D scriptlet-shell=/usr/bin/bash \
+    -D ldconfig=/usr/sbin/ldconfig
+  ninja -C build
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  DESTDIR="$pkgdir" ninja -C build install
+  # Downloads must be signed. A package file you install yourself may not be.
+  sed -i 's/^#LocalFileSigLevel/LocalFileSigLevel/' "$pkgdir/etc/pacman.conf"
+}

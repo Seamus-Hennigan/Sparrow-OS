@@ -1,0 +1,29 @@
+# Maintainer: Seamus Hennigan
+pkgname=libunistring
+pkgver=1.4.2
+pkgrel=1
+pkgdesc="Unicode text library"
+arch=('x86_64')
+url="https://www.gnu.org/software/libunistring/"
+license=('LGPL-3.0-or-later' 'GPL-2.0-or-later')
+depends=(glibc)
+source=("https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.xz")
+sha256sums=('5b46e74377ed7409c5b75e7a96f95377b095623b689d8522620927964a41499c')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --docdir=/usr/share/doc/libunistring
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

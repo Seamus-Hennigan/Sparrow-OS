@@ -1,0 +1,27 @@
+# Maintainer: Seamus Hennigan
+pkgname=diffutils
+pkgver=3.12
+pkgrel=1
+pkgdesc="Compares files"
+arch=('x86_64')
+url="https://www.gnu.org/software/diffutils/"
+license=('GPL-3.0-or-later')
+depends=(glibc)
+source=("https://ftpmirror.gnu.org/diffutils/diffutils-3.12.tar.xz")
+sha256sums=('7c8b7f9fc8609141fdea9cece85249d308624391ff61dedaf528fcb337727dfd')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

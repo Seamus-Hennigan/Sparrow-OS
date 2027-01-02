@@ -1,0 +1,29 @@
+# Maintainer: Seamus Hennigan
+pkgname=mpdecimal
+pkgver=4.0.1
+pkgrel=1
+pkgdesc="Exact decimal arithmetic"
+arch=('x86_64')
+url="https://www.bytereef.org/mpdecimal/"
+license=('BSD-2-Clause')
+depends=(glibc gcc-libs)
+source=("https://www.bytereef.org/software/mpdecimal/releases/mpdecimal-4.0.1.tar.gz")
+sha256sums=('96d33abb4bb0070c7be0fed4246cd38416188325f820468214471938545b1ac8')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --docdir=/usr/share/doc/mpdecimal
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check_local
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

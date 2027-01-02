@@ -1,0 +1,26 @@
+# Maintainer: Seamus Hennigan
+pkgname=fakeroot
+pkgver=1.37.2
+pkgrel=1
+pkgdesc="Lets a normal user make packages with root-owned files"
+arch=('x86_64')
+url="https://github.com/eworm-de/fakeroot"
+license=('GPL-3.0-or-later')
+depends=(bash glibc sed util-linux)
+makedepends=(autoconf automake libtool)
+source=("fakeroot-1.37.2.tar.gz::https://github.com/eworm-de/fakeroot/archive/refs/tags/upstream/1.37.2-2026-01-17-8d7bc2eb.tar.gz")
+sha256sums=('71b627471efa99644116dc09a01f3a0907685e1dff4b49f12aa02ea4eed0ba4e')
+
+build() {
+  cd "$pkgname-upstream-$pkgver-2026-01-17-8d7bc2eb"
+  autoreconf -fi
+  ./configure --prefix=/usr --libdir=/usr/lib/libfakeroot \
+    --disable-static --with-ipc=sysv
+  make
+}
+
+package() {
+  cd "$pkgname-upstream-$pkgver-2026-01-17-8d7bc2eb"
+  # The manual pages need po4a, which Sparrow does not have.
+  make SUBDIRS=scripts DESTDIR="$pkgdir" install
+}

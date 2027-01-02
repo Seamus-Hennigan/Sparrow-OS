@@ -1,0 +1,28 @@
+# Maintainer: Seamus Hennigan
+pkgname=libidn2
+pkgver=2.3.8
+pkgrel=1
+pkgdesc="Internet names in any alphabet"
+arch=('x86_64')
+url="https://www.gnu.org/software/libidn/"
+license=('LGPL-3.0-or-later' 'GPL-2.0-or-later')
+depends=(glibc libunistring)
+source=("https://ftpmirror.gnu.org/libidn/libidn2-2.3.8.tar.gz")
+sha256sums=('f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}

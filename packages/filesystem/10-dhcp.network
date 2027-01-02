@@ -1,0 +1,6 @@
+# Wired connections get their address automatically.
+[Match]
+Name=en* eth*
+
+[Network]
+DHCP=yes

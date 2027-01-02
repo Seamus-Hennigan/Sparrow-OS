@@ -1,0 +1,29 @@
+# Maintainer: Seamus Hennigan
+pkgname=xz
+pkgver=5.8.3
+pkgrel=1
+pkgdesc="Compression program and library"
+arch=('x86_64')
+url="https://tukaani.org/xz/"
+license=('0BSD' 'GPL-2.0-or-later' 'LGPL-2.1-or-later')
+depends=(glibc)
+source=("https://github.com/tukaani-project/xz/releases/download/v5.8.3/xz-5.8.3.tar.xz")
+sha256sums=('fff1ffcf2b0da84d308a14de513a1aa23d4e9aa3464d17e64b9714bfdd0bbfb6')
+
+build() {
+  cd "$pkgname-$pkgver"
+  ./configure --prefix=/usr \
+    --disable-static \
+    --docdir=/usr/share/doc/xz
+  make
+}
+
+check() {
+  cd "$pkgname-$pkgver"
+  make check
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" install
+}
